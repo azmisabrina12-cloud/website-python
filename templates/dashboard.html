@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head><title>Dashboard</title>
+<style>
+body{font-family:Arial;background:#f1f5f9;margin:0;padding:20px}
+.top{background:#0f172a;color:white;padding:15px 20px;border-radius:12px;display:flex;justify-content:space-between;align-items:center}
+.top a{color:#f87171;text-decoration:none;font-weight:bold}
+.card{background:white;padding:20px;border-radius:12px;margin-top:20px}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left}
+th{background:#0f172a;color:white}
+input{padding:10px;margin:5px;border-radius:8px;border:1px solid #cbd5e1}
+button{padding:10px 15px;background:#22c55e;border:none;border-radius:8px;font-weight:bold;cursor:pointer}
+.del{background:#ef4444;color:white;text-decoration:none;padding:6px 10px;border-radius:6px}
+.low{color:red;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="top"><h2>⚡ SCHNEIDER - Stock Batam</h2><a href="/logout">Logout</a></div>
+<div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+  <div>
+    <h3>💰 Total Nilai Stok</h3>
+    <h2 style="color:green; margin:0;">Rp {{ total_nilai }}</h2>
+    <p style="margin:0;">Total Barang: {{ barang|length }} jenis</p>
+  </div>
+  <button onclick="window.print()" style="background:black; color:white; padding:10px 20px; border-radius:8px; cursor:pointer;">🖨️ Print Laporan</button>
+</div>
+
+<div class="card">
+  <h3>🔍 Cari Barang</h3>
+  <input type="text" id="cari" onkeyup="cariBarang()" placeholder="Ketik nama barang... kabel..." style="width:100%; padding:10px;">
+</div>
+<div class="card">
+<h3>Tambah Barang</h3>
+<form method="POST" action="/add">
+<input name="nama" placeholder="Nama Barang" required>
+<input name="kategori" placeholder="Kategori" required>
+<input name="stok" type="number" placeholder="Stok" required>
+<input name="harga" type="number" placeholder="Harga" required>
+<button type="submit">+ TAMBAH</button>
+</form>
+<h3 style="margin-top:20px">Daftar Barang ({{ barang|length }})</h3>
+<table>
+<tr><th>Nama</th><th>Kategori</th><th>Stok</th><th>Harga</th><th>Aksi</th></tr>
+{% for b in barang %}
+<tr>
+<td>{{ b[1] }}</td><td>{{ b[2] }}</td>
+<td class="{% if b[3] < 5 %}low{% endif %}">{{ b[3] }}</td>
+<td>Rp {{ b[4] }}</td>
+<td><a class="del" href="/delete/{{ b[0] }}">Hapus</a></td>
+</tr>
+{% endfor %}
+</table>
+</div>
+
+<div class="card">
+  <h3>📦 Barang Masuk / Keluar</h3>
+  <form action="/mutasi" method="POST" style="display:flex; gap:10px;">
+    <select name="nama_barang" required>
+      {% for b in barang %}
+      <option value="{{ b[1] }}">{{ b[1] }}</option>
+      {% endfor %}
+    </select>
+    <select name="jenis">
+      <option value="Masuk">Masuk ➕</option>
+      <option value="Keluar">Keluar ➖</option>
+    </select>
+    <input type="number" name="jumlah" placeholder="Jumlah" required>
+    <button type="submit">Simpan</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>📋 Riwayat Masuk / Keluar</h3>
+  <table>
+    <tr><th>Tanggal / Hari</th><th>Nama</th><th>Jenis</th><th>Jumlah</th></tr>
+    {% for t in transaksi %}
+    <tr><td>{{ t[4] }}</td><td>{{ t[1] }}</td><td>{{ t[2] }}</td><td>{{ t[3] }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+<script>
+function cariBarang() {
+  let input = document.getElementById("cari").value.toLowerCase();
+  let rows = document.querySelectorAll("table tr");
+  rows.forEach((row, i) => {
+    if (i === 0) return;
+    row.style.display = row.innerText.toLowerCase().includes(input) ? "" : "none";
+  });
+}
+</script>
+</body>
+</html>
